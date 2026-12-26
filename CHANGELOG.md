@@ -1,13 +1,56 @@
 # Changelog
 
 All notable changes to the GameFramework will be documented in this file.
+Packages are versioned separately; each one also has its own changelog.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-01 (Current)
+## [Unreleased]
 
-### Added - Asset Streaming Architecture
+### Fixed
+
+- **gameframework_unity (macOS)** and **gameframework_unreal (iOS):** use Xcode's
+  recursive `**` framework search path in the podspecs, so the engine framework
+  resolves for packages installed from pub.dev. This is the same fix that shipped
+  for Unity on iOS in `gameframework_unity` 0.0.4.
+
+## gameframework_unity 0.0.4 - 2026-06-30
+
+### Fixed
+
+- **iOS:** resolve the `UnityFramework` Swift module on hosted (pub.dev) installs.
+  See the [package changelog](engines/unity/dart/CHANGELOG.md) for details.
+
+## 0.0.3 - 2026-02-07
+
+Released for `gameframework`, `gameframework_unity`, `gameframework_unreal` and
+`gameframework_stream`.
+
+### Changed
+
+- Clarified platform support status and roadmap across the package READMEs.
+
+## 0.0.2 - 2026-02-07
+
+### Changed
+
+- Improved README documentation and examples in all four packages.
+
+## 0.0.1 - 2026-02-07
+
+- First release of all four packages on pub.dev.
+
+---
+
+## Development milestones before the first release
+
+The entries below use internal version numbers from before the first pub.dev
+release. None of these versions were published.
+
+### Asset streaming milestone (internal 1.0.0) - 2026-01
+
+#### Added - Asset Streaming Architecture
 
 - **New Package: `gameframework_stream`**
   - On-demand asset downloading from GameFramework Cloud
@@ -43,13 +86,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Size estimates and recommendations
   - Comprehensive documentation
 
-### Breaking Changes
+#### Breaking Changes
 
 - Minimum Unity version: 2021.3 LTS (for Addressables support)
 - New `.game.yml` schema for streaming configuration
 - `GameEngineController` now includes `setStreamingCachePath()` method
 
-### Migration Guide
+#### Migration Guide
 
 For existing projects:
 1. Install Unity Addressables package
@@ -59,9 +102,9 @@ For existing projects:
 
 See [STREAMING_ARCHITECTURE.md](STREAMING_ARCHITECTURE.md) for details.
 
-## [0.4.0] - 2024-01
+### Internal 0.4.0
 
-### Added - Phase 4: Unity Production Features
+#### Added - Phase 4: Unity Production Features
 
 - Unity C# bridge scripts (FlutterBridge, FlutterSceneManager, FlutterGameManager, FlutterUtilities)
 - Unity Editor tools (FlutterExporter, FlutterProjectValidator)
@@ -71,7 +114,7 @@ See [STREAMING_ARCHITECTURE.md](STREAMING_ARCHITECTURE.md) for details.
 - PlatformInfo utility for platform detection
 - Enhanced example application with full UI
 
-### Testing
+#### Testing
 
 - Comprehensive test suite with 39 passing tests
 - Full coverage of core models and exceptions
@@ -81,7 +124,7 @@ See [STREAMING_ARCHITECTURE.md](STREAMING_ARCHITECTURE.md) for details.
 - GameEngineRegistry and PlatformInfo tests
 - Integration tests for framework validation
 
-### Fixed
+#### Fixed
 
 - UnityController API alignment with GameEngineController interface
 - Added missing isInBackground() method implementation
@@ -90,9 +133,9 @@ See [STREAMING_ARCHITECTURE.md](STREAMING_ARCHITECTURE.md) for details.
 - Example app message handling to use actual API
 - Integration tests updated to test actual framework APIs
 
-## [0.3.0] - 2024-01
+### Internal 0.3.0
 
-### Added - Phase 3: Unity Plugin
+#### Added - Phase 3: Unity Plugin
 
 - Complete Unity plugin (Dart, Android, iOS)
 - UnityController implementing GameEngineController
@@ -100,9 +143,9 @@ See [STREAMING_ARCHITECTURE.md](STREAMING_ARCHITECTURE.md) for details.
 - Bidirectional communication system
 - Scene management and lifecycle support
 
-## [0.2.0] - 2024-01
+### Internal 0.2.0
 
-### Added - Phase 2: Native Bridge Architecture
+#### Added - Phase 2: Native Bridge Architecture
 
 - Android native bridge (Kotlin)
 - iOS native bridge (Swift)
@@ -110,16 +153,12 @@ See [STREAMING_ARCHITECTURE.md](STREAMING_ARCHITECTURE.md) for details.
 - GameEngineRegistry and Factory patterns
 - Method channel infrastructure
 
-## [0.1.0] - 2024-01
+### Internal 0.1.0
 
-### Added - Phase 1: Core Framework
+#### Added - Phase 1: Core Framework
 
 - Core Dart framework with unified API
 - GameWidget, GameEngineController, GameEngineRegistry
 - Models (GameEngineType, Config, Message, Event)
 - Exception handling
 - Architecture documentation (10 design docs)
-
----
-
-See [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) for detailed project status.
