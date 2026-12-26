@@ -504,6 +504,10 @@ cp -r YourUnrealProject/Packaged/Mac/YourGame.app/Contents/Frameworks/UnrealFram
 
 ### Windows
 
+> **Not supported yet.** Unreal on Windows is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
+
 #### Unreal Package:
 
 **Platforms → Windows → Package Project:**
@@ -544,6 +548,10 @@ add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
 ```
 
 ### Linux
+
+> **Not supported yet.** Unreal on Linux is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
 
 #### Unreal Package:
 

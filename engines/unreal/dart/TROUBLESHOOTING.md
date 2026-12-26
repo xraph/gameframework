@@ -173,6 +173,10 @@ Add to `macos/Runner/DebugProfile.entitlements`:
 
 ### Windows Build Fails
 
+> **Not supported yet.** Unreal on Windows is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
+
 #### DLL Not Found
 
 **Problem:** `UnrealFlutterBridge.dll not found`

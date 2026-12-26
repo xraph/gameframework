@@ -455,6 +455,10 @@ flutter run -d macos --release
 
 ## Windows Setup
 
+> **Not supported yet.** Unreal on Windows is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
+
 ### 1. Build Unreal for Windows
 
 **In Unreal Editor:**
@@ -519,6 +523,10 @@ flutter run -d windows --release
 ---
 
 ## Linux Setup
+
+> **Not supported yet.** Unreal on Linux is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
 
 ### 1. Build Unreal for Linux
 
