@@ -511,7 +511,7 @@ Future<void> runPerformanceTest() async {
 ---
 
 **Last Updated:** 2025-10-27
-**Plugin Version:** 0.5.0
+**Plugin Version:** 0.0.3
 
 **See Also:**
 - [QUALITY_SETTINGS_GUIDE.md](QUALITY_SETTINGS_GUIDE.md) - Quality settings reference

@@ -151,11 +151,12 @@ void AYourGameMode::BeginPlay()
 The build will create:
 ```
 YourUnrealProject/Binaries/Android/
-├── YourProject-Android-Shipping.apk
-└── lib/
-    └── arm64-v8a/
-        └── libUnrealFlutterBridge.so
+└── YourProject-Android-Shipping.apk
 ```
+
+Inside the APK, `lib/arm64-v8a/libUnreal.so` contains the engine, your game and
+the Flutter bridge. The bridge is compiled in when FlutterPlugin is enabled, so
+there is no separate `libUnrealFlutterBridge.so`.
 
 ### 2. Configure Flutter Project
 
@@ -164,8 +165,8 @@ YourUnrealProject/Binaries/Android/
 dependencies:
   flutter:
     sdk: flutter
-  gameframework: ^0.5.0
-  gameframework_unreal: ^0.5.0
+  gameframework: ^0.0.3
+  gameframework_unreal: ^0.0.3
 ```
 
 **android/app/build.gradle:**
@@ -196,14 +197,17 @@ android {
 
 ### 3. Add Unreal Library
 
-Copy Unreal native library to Flutter project:
+Copy the native libraries from the APK to your Flutter project:
 
 ```bash
 # Create directory
 mkdir -p android/app/src/main/jniLibs/arm64-v8a
 
-# Copy Unreal library
-cp YourUnrealProject/Binaries/Android/lib/arm64-v8a/libUnrealFlutterBridge.so \
+# Extract the APK (use the output directory you chose when packaging)
+unzip YourUnrealProject/Binaries/Android/YourProject-Android-Shipping.apk -d extracted
+
+# Copy libUnreal.so and the other native libraries packaged with it
+cp extracted/lib/arm64-v8a/*.so \
    android/app/src/main/jniLibs/arm64-v8a/
 ```
 
@@ -648,7 +652,7 @@ flutter test integration_test/unreal_test.dart
 **"Library not found" (Android)**
 - Ensure `.so` file is in correct `jniLibs` folder
 - Check `abiFilters` in `build.gradle` matches build
-- Verify library name: `libUnrealFlutterBridge.so`
+- Verify `libUnreal.so` is there (the bridge is compiled into it)
 
 **"Framework not found" (iOS/macOS)**
 - Check Framework Search Paths in Xcode
@@ -720,4 +724,4 @@ journalctl -f | grep flutter
 ---
 
 **Last Updated:** 2025-10-27
-**Plugin Version:** 0.5.0
+**Plugin Version:** 0.0.3

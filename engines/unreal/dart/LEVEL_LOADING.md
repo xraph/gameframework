@@ -696,7 +696,7 @@ Future<void> backgroundLoadLevel(String levelName) async {
 ---
 
 **Last Updated:** 2025-10-27
-**Plugin Version:** 0.5.0
+**Plugin Version:** 0.0.3
 
 **See Also:**
 - [README.md](README.md) - Main documentation

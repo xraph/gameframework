@@ -830,4 +830,4 @@ await controller.executeConsoleCommand('stat memory');
 ---
 
 **Last Updated:** 2025-10-27
-**Plugin Version:** 0.5.0
+**Plugin Version:** 0.0.3
