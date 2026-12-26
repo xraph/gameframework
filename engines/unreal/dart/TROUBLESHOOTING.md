@@ -38,8 +38,8 @@ flutter pub deps | grep gameframework_unreal
 ```yaml
 # In pubspec.yaml, use compatible versions
 dependencies:
-  gameframework: ^0.5.0
-  gameframework_unreal: ^0.5.0
+  gameframework: ^0.0.3
+  gameframework_unreal: ^0.0.3
 ```
 
 ```bash
@@ -54,12 +54,16 @@ flutter pub upgrade
 
 #### Library Not Found
 
-**Problem:** `libUnrealFlutterBridge.so not found`
+**Problem:** `No Unreal native library found`, or `libUnrealFlutterBridge.so not found`
+
+A log line saying `libUnrealFlutterBridge.so` was not found is expected. The bridge
+is normally compiled into `libUnreal.so`, which the plugin tries next. It is only
+a problem if `libUnreal.so` cannot be loaded either.
 
 **Solution:**
-1. Verify library is in correct location:
+1. Verify `libUnreal.so` is in the correct location:
 ```bash
-ls android/app/src/main/jniLibs/arm64-v8a/libUnrealFlutterBridge.so
+ls android/app/src/main/jniLibs/arm64-v8a/libUnreal.so
 ```
 
 2. Check `build.gradle` has correct `abiFilters`:
@@ -168,6 +172,10 @@ Add to `macos/Runner/DebugProfile.entitlements`:
 ```
 
 ### Windows Build Fails
+
+> **Not supported yet.** Unreal on Windows is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
 
 #### DLL Not Found
 
@@ -699,7 +707,7 @@ If you encounter a bug:
 ---
 
 **Last Updated:** 2025-10-27
-**Plugin Version:** 0.5.0
+**Plugin Version:** 0.0.3
 
 **See Also:**
 - [README.md](README.md) - Main documentation

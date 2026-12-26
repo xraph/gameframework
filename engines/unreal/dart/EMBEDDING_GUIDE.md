@@ -163,8 +163,11 @@ The APK contains the Unreal Engine library we need:
 unzip YourGame-arm64.apk -d extracted/
 
 # The library is at:
-# extracted/lib/arm64-v8a/libUnrealFlutterBridge.so
+# extracted/lib/arm64-v8a/libUnreal.so
 ```
+
+The Flutter bridge is compiled into `libUnreal.so` when FlutterPlugin is enabled
+in your Unreal project. Do not expect a separate `libUnrealFlutterBridge.so`.
 
 ### Flutter Integration (Android)
 
@@ -175,8 +178,8 @@ Create the native library directory structure:
 ```bash
 mkdir -p YourFlutterApp/android/app/src/main/jniLibs/arm64-v8a
 
-# Copy the Unreal library
-cp extracted/lib/arm64-v8a/libUnreal*.so \
+# Copy libUnreal.so and the other native libraries packaged with it
+cp extracted/lib/arm64-v8a/*.so \
    YourFlutterApp/android/app/src/main/jniLibs/arm64-v8a/
 ```
 
@@ -189,8 +192,8 @@ YourFlutterApp/
             └── main/
                 └── jniLibs/
                     └── arm64-v8a/
-                        ├── libUnrealFlutterBridge.so
-                        └── libUE5.so  (and other Unreal libraries)
+                        ├── libUnreal.so    (engine, game and Flutter bridge)
+                        └── ...             (other libraries from the APK)
 ```
 
 #### 2. Copy Game Assets
@@ -501,6 +504,10 @@ cp -r YourUnrealProject/Packaged/Mac/YourGame.app/Contents/Frameworks/UnrealFram
 
 ### Windows
 
+> **Not supported yet.** Unreal on Windows is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
+
 #### Unreal Package:
 
 **Platforms → Windows → Package Project:**
@@ -542,6 +549,10 @@ add_custom_command(TARGET ${BINARY_NAME} POST_BUILD
 
 ### Linux
 
+> **Not supported yet.** Unreal on Linux is planned. The plugin code for starting
+> the engine and exchanging messages is not implemented, so these steps will not
+> give you a running game. They are kept as a reference for future work.
+
 #### Unreal Package:
 
 **Platforms → Linux → Package Project:**
@@ -567,8 +578,8 @@ cp -r YourUnrealProject/Packaged/Linux/* \
 dependencies:
   flutter:
     sdk: flutter
-  gameframework: ^0.5.0
-  gameframework_unreal: ^0.5.0
+  gameframework: ^0.0.3
+  gameframework_unreal: ^0.0.3
 ```
 
 ```bash
@@ -1055,7 +1066,7 @@ See [EMBEDDING_GUIDE.md](../unity/dart/EMBEDDING_GUIDE.md) Unity example and ada
 ---
 
 **Last Updated:** 2025-10-27
-**Plugin Version:** 0.5.0
+**Plugin Version:** 0.0.3
 
 **See Also:**
 - [Unreal Plugin README](README.md)
