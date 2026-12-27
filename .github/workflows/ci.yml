@@ -10,6 +10,12 @@ on:
       - main
       - develop
 
+# A new push to a pull request cancels its older, still-running CI.
+# Pushes to main and develop always run to completion.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Test ${{ matrix.package.name }}
@@ -81,32 +87,6 @@ jobs:
       - name: Run web tests (Chrome)
         working-directory: engines/unity/dart
         run: flutter test --platform chrome test/unity_controller_web_test.dart
-
-  test-macos:
-    name: macOS Tests (gameframework_unity)
-    runs-on: macos-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.27.x'
-          channel: 'stable'
-          cache: true
-
-      - name: Get dependencies
-        working-directory: engines/unity/dart
-        run: flutter pub get
-
-      - name: Analyze macOS code
-        working-directory: engines/unity/dart
-        run: flutter analyze
-
-      - name: Run Dart tests on macOS
-        working-directory: engines/unity/dart
-        run: flutter test --coverage
 
   validate-publish:
     name: Validate pub.dev requirements
