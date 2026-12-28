@@ -21,7 +21,7 @@ import Cocoa
  * - Proper NSView lifecycle management for embedding Unity in Flutter
  * - Error handling with descriptive error events
  */
-public class UnityEngineController: NSObject, FlutterPlatformView {
+public class UnityEngineController: NSObject {
 
     // MARK: - Static Active Controller Tracking
 
@@ -89,7 +89,7 @@ public class UnityEngineController: NSObject, FlutterPlatformView {
         self.setupEventChannel()
     }
 
-    // MARK: - FlutterPlatformView
+    // MARK: - Platform View
 
     public func view() -> NSView {
         return containerView
@@ -196,9 +196,6 @@ public class UnityEngineController: NSObject, FlutterPlatformView {
                 ])
                 return
             }
-
-            // Register the Unity framework with the FlutterBridgeRegistry
-            FlutterBridgeRegistry.register(unityFramework: unityFramework)
 
             // Set up Unity framework
             unityFramework.setDataBundleId("com.unity3d.framework")
@@ -324,8 +321,9 @@ public class UnityEngineController: NSObject, FlutterPlatformView {
 
     // MARK: - Unity Message Handling (called from C bridge)
 
-    /// Called from Unity when a message is sent to Flutter
-    @objc public func onUnityMessage(target: String, method: String, data: String) {
+    /// Called from Unity when a message is sent to Flutter.
+    /// Not @objc: it would share a selector with onUnityMessageWithTarget below.
+    public func onUnityMessage(target: String, method: String, data: String) {
         onUnityMessageWithTarget(target, method: method, data: data)
     }
 
@@ -400,10 +398,10 @@ public class UnityEngineController: NSObject, FlutterPlatformView {
     // - Data/ = game data
     // Pre-load GameAssembly.dylib so UnityPlayer can resolve IL2CPP symbols when the bundle loads.
 
-    private func loadUnityFramework() -> UnityFramework? {
+    private func loadUnityFramework() -> UnityFrameworkProtocol? {
         // Try to get from cache first
-        if let cached = FlutterBridgeRegistry.sharedUnityFramework as? UnityFramework {
-            return cached
+        if let cached = FlutterBridgeRegistry.sharedUnityFramework {
+            return UnityEngineController.unityInterface(for: cached)
         }
 
         let frameworkPath = Bundle.main.bundlePath + "/Contents/Frameworks/UnityFramework.framework"
@@ -431,8 +429,41 @@ public class UnityEngineController: NSObject, FlutterPlatformView {
             return nil
         }
 
-        let getInstance = principalClass.getInstance()
-        return getInstance as? UnityFramework
+        // UnityFramework is not known at compile time, so getInstance is sent dynamically
+        let getInstance = NSSelectorFromString("getInstance")
+        guard let unityClass = principalClass as? NSObject.Type,
+              unityClass.responds(to: getInstance),
+              let instance = unityClass.perform(getInstance)?.takeUnretainedValue() as? NSObject else {
+            NSLog("UnityEngineController [macOS]: \(principalClass) does not provide a UnityFramework instance")
+            return nil
+        }
+
+        guard let unityFramework = UnityEngineController.unityInterface(for: instance) else {
+            return nil
+        }
+
+        // Register the Unity framework with the FlutterBridgeRegistry
+        FlutterBridgeRegistry.register(unityFramework: instance)
+        return unityFramework
+    }
+
+    /// Views a UnityFramework instance through UnityFrameworkProtocol.
+    ///
+    /// Unity's class has the methods but does not declare the protocol, so `as?`
+    /// would always return nil. Check the selectors instead, then reinterpret.
+    static func unityInterface(for instance: NSObject) -> UnityFrameworkProtocol? {
+        let required = [
+            #selector(UnityFrameworkProtocol.setDataBundleId(_:)),
+            #selector(UnityFrameworkProtocol.runEmbedded(withArgc:argv:appLaunchOpts:)),
+            #selector(UnityFrameworkProtocol.appController),
+            #selector(UnityFrameworkProtocol.pause(_:)),
+            #selector(UnityFrameworkProtocol.sendMessageToGO(withName:functionName:message:)),
+        ]
+        for selector in required where !instance.responds(to: selector) {
+            NSLog("UnityEngineController [macOS]: \(type(of: instance)) does not implement \(selector)")
+            return nil
+        }
+        return unsafeBitCast(instance, to: UnityFrameworkProtocol.self)
     }
 
     // MARK: - Cleanup
@@ -456,16 +487,20 @@ extension UnityEngineController: FlutterStreamHandler {
     }
 }
 
-// MARK: - UnityFramework Protocol (Weak Linking)
-// Define the UnityFramework interface so we can compile without the actual framework present.
-// At runtime, the framework must be available or loadUnityFramework() will return nil.
+// MARK: - UnityFramework Protocol
+//
+// The parts of UnityFramework this controller uses, so the plugin compiles without
+// a Unity build present. The types must match UnityFramework.h: its strings are C
+// strings, and a mismatch still compiles but crashes at runtime.
 
 @objc protocol UnityFrameworkProtocol {
-    func setDataBundleId(_ bundleId: String)
+    func setDataBundleId(_ bundleId: UnsafePointer<CChar>)
     func runEmbedded(withArgc argc: Int32, argv: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, appLaunchOpts: [AnyHashable: Any]?)
-    func sendMessageToGO(withName goName: String, functionName name: String, message msg: String)
-    func unloadApplication()
+    func sendMessageToGO(withName goName: UnsafePointer<CChar>, functionName name: UnsafePointer<CChar>, message msg: UnsafePointer<CChar>)
     func pause(_ pause: Bool)
-    func appController() -> AnyObject?
-    static func getInstance() -> AnyObject?
+    func appController() -> UnityAppControllerProtocol?
+}
+
+@objc protocol UnityAppControllerProtocol {
+    var rootViewController: NSViewController? { get }
 }

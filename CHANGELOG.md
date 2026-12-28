@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   recursive `**` framework search path in the podspecs, so the engine framework
   resolves for packages installed from pub.dev. This is the same fix that shipped
   for Unity on iOS in `gameframework_unity` 0.0.4.
+- **gameframework_unity (macOS):** the plugin compiles again, so apps that depend
+  on it can build for macOS. Running a Unity scene on macOS is still work in
+  progress.
 
 ## gameframework_unity 0.0.4 - 2026-06-30
 

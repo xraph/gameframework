@@ -100,4 +100,55 @@ class UnityEngineBridgeTests: XCTestCase {
 
         XCTAssertNotNil(selector, "Selector should be valid: \(expectedSelector)")
     }
+
+    // MARK: - UnityFramework Interface Tests
+
+    func testUnityInterfaceAcceptsClassThatDoesNotDeclareProtocol() {
+        let mock = MockUnityFramework()
+        XCTAssertFalse(mock is UnityFrameworkProtocol, "Unity's class does not declare the protocol either")
+        XCTAssertNotNil(UnityEngineController.unityInterface(for: mock))
+    }
+
+    func testUnityInterfacePassesCStrings() {
+        let mock = MockUnityFramework()
+        let unity = UnityEngineController.unityInterface(for: mock)
+
+        unity?.sendMessageToGO(withName: "GameManager", functionName: "StartLevel", message: "niveau é 3")
+        unity?.pause(true)
+
+        XCTAssertEqual(mock.received, ["GameManager", "StartLevel", "niveau é 3"])
+        XCTAssertTrue(mock.paused)
+    }
+
+    func testUnityInterfaceRejectsObjectWithoutUnityMethods() {
+        XCTAssertNil(UnityEngineController.unityInterface(for: NSObject()))
+    }
+}
+
+/// Has the UnityFramework.h methods the controller sends, with the same C types.
+/// Like Unity's class, it does not declare UnityFrameworkProtocol.
+private class MockUnityFramework: NSObject {
+    var received: [String] = []
+    var paused = false
+
+    @objc(setDataBundleId:)
+    func setDataBundleId(_ bundleId: UnsafePointer<CChar>) {}
+
+    @objc(runEmbeddedWithArgc:argv:appLaunchOpts:)
+    func runEmbedded(argc: Int32, argv: UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, appLaunchOpts: NSDictionary?) {}
+
+    @objc(sendMessageToGOWithName:functionName:message:)
+    func sendMessageToGO(name: UnsafePointer<CChar>, functionName: UnsafePointer<CChar>, message: UnsafePointer<CChar>) {
+        received = [name, functionName, message].map { String(cString: $0) }
+    }
+
+    @objc(pause:)
+    func pause(_ pause: Bool) {
+        paused = pause
+    }
+
+    @objc(appController)
+    func appController() -> NSObject? {
+        return nil
+    }
 }
